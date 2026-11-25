@@ -49,6 +49,7 @@ struct HistoryDetailView: View {
 
                     Spacer().frame(height: 40)
                 }
+                .readableContentWidth()
             }
         }
         .navigationTitle(session.createdAt.formatted(.dateTime.month(.wide).day().year()))

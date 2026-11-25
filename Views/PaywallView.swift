@@ -169,6 +169,7 @@ struct PaywallView: View {
                 .opacity(animateIn ? 1 : 0)
                 .animation(.easeOut(duration: 0.4).delay(0.2), value: animateIn)
             }
+            .readableContentWidth()
 
             // Dismiss button
             VStack {

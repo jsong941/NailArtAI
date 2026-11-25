@@ -14,6 +14,8 @@ struct HomeView: View {
                 Color.appBackground
                     .ignoresSafeArea()
 
+                GeometryReader { geo in
+                ScrollView {
                 VStack(spacing: 0) {
 
                     Spacer()
@@ -39,6 +41,7 @@ struct HomeView: View {
                             .foregroundColor(Color.textPrimary)
                             .multilineTextAlignment(.center)
                             .lineSpacing(4)
+                            .minimumScaleFactor(0.5)
                             .opacity(animateIn ? 1 : 0)
                             .offset(y: animateIn ? 0 : 12)
                             .animation(.easeOut(duration: 0.45).delay(0.18), value: animateIn)
@@ -49,6 +52,7 @@ struct HomeView: View {
                             .foregroundColor(Color.textSecondary)
                             .multilineTextAlignment(.center)
                             .lineSpacing(3)
+                            .minimumScaleFactor(0.7)
                             .opacity(animateIn ? 1 : 0)
                             .offset(y: animateIn ? 0 : 8)
                             .animation(.easeOut(duration: 0.45).delay(0.24), value: animateIn)
@@ -113,6 +117,11 @@ struct HomeView: View {
                     .padding(.horizontal, 24)
 
                     Spacer().frame(height: 52)
+                }
+                .readableContentWidth()
+                .frame(minHeight: geo.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
                 }
             }
             .navigationDestination(isPresented: $navigateToCrop) {

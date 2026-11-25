@@ -113,6 +113,7 @@ struct HelpView: View {
 
                         Spacer().frame(height: 48)
                     }
+                    .readableContentWidth()
                 }
             }
             .navigationTitle("Help")

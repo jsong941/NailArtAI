@@ -361,7 +361,7 @@ enum GeminiError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .imageEncodingFailed: return "Failed to process the image."
-        case .apiError:            return "Could not reach the AI service. Please check your connection and try again."
+        case .apiError:            return "Nail design is temporarily unavailable. Please try again in a little while."
         case .parseError:          return "Could not read the AI response. Please try again."
         case .serverBusy:          return "All of our nail designers are busy. Please try again."
         }

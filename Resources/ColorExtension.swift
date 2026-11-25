@@ -12,6 +12,12 @@ extension UIImage {
     }
 }
 
+extension View {
+    func readableContentWidth() -> some View {
+        frame(maxWidth: 560).frame(maxWidth: .infinity)
+    }
+}
+
 extension UIColor {
     convenience init?(hex: String) {
         let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)

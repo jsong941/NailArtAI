@@ -86,6 +86,7 @@ struct OnboardingView: View {
                 .padding(.bottom, 52)
                 .animation(.easeInOut(duration: 0.2), value: currentPage)
             }
+            .readableContentWidth()
         }
     }
 }

@@ -172,6 +172,7 @@ struct GeneratedFavoriteDetailView: View {
 
                     Spacer().frame(height: 40)
                 }
+                .readableContentWidth()
             }
         }
         .navigationTitle(favorite.title)

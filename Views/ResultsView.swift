@@ -99,6 +99,7 @@ struct ResultsView: View {
 
                     Spacer().frame(height: 40)
                 }
+                .readableContentWidth()
             }
         }
         .navigationTitle("Design Ideas")

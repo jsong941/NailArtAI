@@ -21,7 +21,7 @@ struct ColorSelectionView: View {
 
                     // Photo
                     Color.clear
-                        .frame(height: 220)
+                        .containerRelativeFrame(.vertical) { length, _ in min(220, length * 0.42) }
                         .overlay(
                             Image(uiImage: image)
                                 .resizable()
@@ -91,18 +91,17 @@ struct ColorSelectionView: View {
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 24)
                     .opacity(animateIn ? 1 : 0)
                     .animation(.easeOut(duration: 0.4).delay(0.12), value: animateIn)
 
-                    Spacer().frame(height: 180)
+                    Spacer().frame(height: 24)
                 }
+                .readableContentWidth()
             }
-
-            // Nail shape + Generate pinned to bottom
-            VStack {
-                Spacer()
-
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .safeAreaBar(edge: .bottom) {
                 VStack(spacing: 14) {
                     // Nail shape picker
                     VStack(alignment: .leading, spacing: 10) {
@@ -165,13 +164,7 @@ struct ColorSelectionView: View {
                     .padding(.horizontal, 24)
                     .padding(.bottom, 36)
                 }
-                .background(
-                    LinearGradient(
-                        colors: [Color.appBackground.opacity(0), Color.appBackground],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                    .frame(height: 200).ignoresSafeArea()
-                )
+                .readableContentWidth()
             }
         }
         .navigationDestination(isPresented: $navigateToShop) {

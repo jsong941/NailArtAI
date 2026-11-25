@@ -82,6 +82,7 @@ struct DesignDetailView: View {
 
                     Spacer().frame(height: 40)
                 }
+                .readableContentWidth()
             }
         }
         .navigationTitle(suggestion?.title ?? "Your Design")
@@ -322,13 +323,15 @@ struct GenerateDesignView: View {
                     .opacity(animateIn ? 1 : 0)
                     .animation(.easeOut(duration: 0.4).delay(0.24), value: animateIn)
 
-                    Spacer().frame(height: generatedImage != nil ? 110 : 40)
+                    Spacer().frame(height: 40)
                 }
+                .readableContentWidth()
             }
-
-            // Save / Share bar — only when image is ready
-            if generatedImage != nil {
-                actionBar
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .safeAreaBar(edge: .bottom) {
+                if generatedImage != nil {
+                    actionBar
+                }
             }
         }
         .navigationTitle("Generate Nail Art")
@@ -679,8 +682,6 @@ struct GenerateDesignView: View {
 
     @ViewBuilder
     private var actionBar: some View {
-        VStack {
-            Spacer()
             HStack(spacing: 10) {
                 Button { saveDesign() } label: {
                     HStack(spacing: 8) {
@@ -715,25 +716,26 @@ struct GenerateDesignView: View {
                 }
                 .disabled(isFavorited)
 
-                Button { shareDesign() } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 17, weight: .light))
-                        .foregroundColor(.white)
-                        .frame(width: 58, height: 58)
-                        .background(Color.textPrimary)
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                if let image = generatedImage {
+                    ShareLink(
+                        item: Image(uiImage: image),
+                        preview: SharePreview("My nail design", image: Image(uiImage: image))
+                    ) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 17, weight: .light))
+                            .foregroundColor(.white)
+                            .frame(width: 58, height: 58)
+                            .background(Color.textPrimary)
+                            .clipShape(RoundedRectangle(cornerRadius: 18))
+                    }
+                    .simultaneousGesture(TapGesture().onEnded {
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    })
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
+            .readableContentWidth()
             .padding(.bottom, 36)
-            .background(
-                LinearGradient(
-                    colors: [Color.appBackground.opacity(0), Color.appBackground],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .frame(height: 120).ignoresSafeArea()
-            )
-        }
     }
 
     // MARK: - Actions
@@ -808,14 +810,6 @@ struct GenerateDesignView: View {
         }
     }
 
-    private func shareDesign() {
-        guard let image = generatedImage else { return }
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        let vc = UIActivityViewController(activityItems: [image], applicationActivities: nil)
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first?.keyWindow?.rootViewController?.present(vc, animated: true)
-    }
 }
 
 // MARK: - Shop This Look Card

@@ -62,8 +62,8 @@ struct CropImageView: View {
     // MARK: - Body
 
     var body: some View {
-        // Top-level GeometryReader with ignoresSafeArea so geo.size == the space
-        // the image actually renders in — keeps containerSize in sync.
+        // geo.size is the region between the safe-area bars, which is exactly where
+        // the image renders — keeps containerSize in sync with the crop math.
         GeometryReader { geo in
         ZStack {
             Color.black
@@ -177,47 +177,49 @@ struct CropImageView: View {
                             cropRect = clamp(r)
                         }
                 )
-
-            // ── Top bar + hint ─────────────────────────────────────────────
-            VStack(spacing: 0) {
-                ZStack {
-                    Text("Crop Photo")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-
-                    HStack {
-                        Button("Cancel") { dismiss() }
-                            .font(.system(size: 16))
-                            .foregroundColor(.white)
-                        Spacer()
-                        Button("Use Photo") { performCrop() }
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundColor(Color.appAccent)
-                    }
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 60)
-
-                Spacer()
-
-                VStack(spacing: 6) {
-                    Text("Crop to the area you want to design")
-                        .font(.system(size: 12))
-                        .foregroundColor(.white.opacity(0.85))
-                    Text("Drag corners to resize · drag inside to move")
-                        .font(.system(size: 11))
-                        .foregroundColor(.white.opacity(0.4))
-                }
-                .padding(.bottom, 52)
-            }
         }   // end ZStack
         .onAppear {
             containerSize = geo.size   // geo is from the outer GeometryReader
             cropRect = imageRect       // imageRect now uses the correct containerSize
         }
+        // Folding/unfolding changes the canvas; old crop coordinates no longer map to the image
+        .onChange(of: geo.size) { _, newSize in
+            containerSize = newSize
+            cropRect = imageRect
+        }
         } // end GeometryReader
-        .ignoresSafeArea()
+        .background(Color.black.ignoresSafeArea())
+        .safeAreaBar(edge: .top) {
+            ZStack {
+                Text("Crop Photo")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+
+                HStack {
+                    Button("Cancel") { dismiss() }
+                        .font(.system(size: 16))
+                        .foregroundColor(.white)
+                    Spacer()
+                    Button("Use Photo") { performCrop() }
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(Color.appAccent)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+        }
+        .safeAreaBar(edge: .bottom) {
+            VStack(spacing: 6) {
+                Text("Crop to the area you want to design")
+                    .font(.system(size: 12))
+                    .foregroundColor(.white.opacity(0.85))
+                Text("Drag corners to resize · drag inside to move")
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.4))
+            }
+            .padding(.vertical, 12)
+        }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $proceed) {
