@@ -57,14 +57,21 @@ struct HistorySessionRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            // Color swatches
-            HStack(spacing: -6) {
-                ForEach(Array(session.colors.prefix(3).enumerated()), id: \.offset) { index, color in
-                    Circle()
-                        .fill(color.swiftUIColor)
-                        .frame(width: 32, height: 32)
-                        .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                        .zIndex(Double(3 - index))
+            if let thumbnail = session.designsNewestFirst.first?.image {
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 50, height: 50)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+            } else {
+                HStack(spacing: -6) {
+                    ForEach(Array(session.colors.prefix(3).enumerated()), id: \.offset) { index, color in
+                        Circle()
+                            .fill(color.swiftUIColor)
+                            .frame(width: 32, height: 32)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                            .zIndex(Double(3 - index))
+                    }
                 }
             }
 
@@ -72,7 +79,9 @@ struct HistorySessionRow: View {
                 Text(session.createdAt, format: .dateTime.month(.wide).day().year())
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(Color.textPrimary)
-                Text("\(session.colors.count) colors extracted · \(session.createdAt, format: .dateTime.hour().minute())")
+                Text(session.generatedDesigns.isEmpty
+                     ? "\(session.colors.count) colors extracted · \(session.createdAt, format: .dateTime.hour().minute())"
+                     : "^[\(session.generatedDesigns.count) design](inflect: true) · \(session.createdAt, format: .dateTime.hour().minute())")
                     .font(.system(size: 11))
                     .foregroundColor(Color.textSecondary)
             }

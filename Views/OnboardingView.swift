@@ -2,7 +2,10 @@ import SwiftUI
 
 struct OnboardingView: View {
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var currentPage = 0
+
+    private var isShort: Bool { verticalSizeClass == .compact }
 
     private let pages: [OnboardingPage] = [
         OnboardingPage(
@@ -62,7 +65,8 @@ struct OnboardingView: View {
                             .animation(.spring(response: 0.35, dampingFraction: 0.7), value: currentPage)
                     }
                 }
-                .padding(.bottom, 32)
+                .padding(.top, 12)
+                .padding(.bottom, isShort ? 16 : 32)
 
                 // CTA button
                 Button {
@@ -83,7 +87,7 @@ struct OnboardingView: View {
                         .shadow(color: Color.appAccent.opacity(0.3), radius: 10, x: 0, y: 4)
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 52)
+                .padding(.bottom, isShort ? 16 : 52)
                 .animation(.easeInOut(duration: 0.2), value: currentPage)
             }
             .readableContentWidth()
@@ -106,47 +110,56 @@ struct OnboardingPageView: View {
     @State private var animateIn = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-
-            ZStack {
-                Circle()
-                    .fill(Color.appAccent.opacity(0.06))
-                    .frame(width: 170, height: 170)
-                Circle()
-                    .fill(Color.appAccent.opacity(0.1))
-                    .frame(width: 130, height: 130)
-                Image(systemName: page.icon)
-                    .font(.system(size: 52, weight: .light))
-                    .foregroundColor(Color.appAccent)
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: 44) {
+                icon
+                text
             }
-            .scaleEffect(animateIn ? 1 : 0.75)
-            .opacity(animateIn ? 1 : 0)
-            .animation(.spring(response: 0.55, dampingFraction: 0.68).delay(0.05), value: animateIn)
-            .padding(.bottom, 44)
-
-            VStack(spacing: 14) {
-                Text(page.title)
-                    .font(.custom("CormorantGaramond-Bold", size: 40))
-                    .foregroundColor(Color.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(2)
-
-                Text(page.description)
-                    .font(.system(size: 17))
-                    .foregroundColor(Color.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(5)
-                    .padding(.horizontal, 36)
+            HStack(spacing: 24) {
+                icon
+                text
             }
-            .opacity(animateIn ? 1 : 0)
-            .offset(y: animateIn ? 0 : 18)
-            .animation(.easeOut(duration: 0.45).delay(0.15), value: animateIn)
-
-            Spacer()
-            Spacer()
+            ScrollView { text }
         }
+        .frame(maxHeight: .infinity)
         .onAppear { animateIn = true }
         .onDisappear { animateIn = false }
+    }
+
+    private var icon: some View {
+        ZStack {
+            Circle()
+                .fill(Color.appAccent.opacity(0.06))
+                .frame(width: 170, height: 170)
+            Circle()
+                .fill(Color.appAccent.opacity(0.1))
+                .frame(width: 130, height: 130)
+            Image(systemName: page.icon)
+                .font(.system(size: 52, weight: .light))
+                .foregroundColor(Color.appAccent)
+        }
+        .scaleEffect(animateIn ? 1 : 0.75)
+        .opacity(animateIn ? 1 : 0)
+        .animation(.spring(response: 0.55, dampingFraction: 0.68).delay(0.05), value: animateIn)
+    }
+
+    private var text: some View {
+        VStack(spacing: 14) {
+            Text(page.title)
+                .font(.custom("CormorantGaramond-Bold", size: 40))
+                .foregroundColor(Color.textPrimary)
+                .lineSpacing(2)
+
+            Text(page.description)
+                .font(.system(size: 17))
+                .foregroundColor(Color.textSecondary)
+                .lineSpacing(5)
+                .padding(.horizontal, 36)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .opacity(animateIn ? 1 : 0)
+        .offset(y: animateIn ? 0 : 18)
+        .animation(.easeOut(duration: 0.45).delay(0.15), value: animateIn)
     }
 }

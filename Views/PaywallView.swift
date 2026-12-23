@@ -7,6 +7,21 @@ struct PaywallView: View {
     @State private var selectedTier: PurchaseTier = .pro
     @State private var animateIn = false
 
+    static let privacyPolicyURL = URL(string: "https://purrfect-allium-817.notion.site/Nomi-Nail-33c61c6829748062a855e2d6950c91f2")!
+
+    private var tiers: [PurchaseTier] {
+        subscriptionManager.isSubscribed ? [.starter, .value] : PurchaseTier.allCases
+    }
+
+    private var subtitle: String {
+        if subscriptionManager.isSubscribed {
+            return "You've used this month's Pro generations.\nAdd a pack to keep creating."
+        }
+        return subscriptionManager.canGenerate
+            ? "Choose a plan to create more designs."
+            : "You've used all your generations.\nChoose a plan to keep creating."
+    }
+
     enum PurchaseTier: CaseIterable {
         case starter, value, pro
 
@@ -44,9 +59,8 @@ struct PaywallView: View {
 
         var badge: String? {
             switch self {
-            case .value:   return "Best Value"
             case .pro:     return "Most Popular"
-            case .starter: return nil
+            default:       return nil
             }
         }
 
@@ -64,6 +78,23 @@ struct PaywallView: View {
             Color.appBackground.ignoresSafeArea()
 
             VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(Color.textSecondary)
+                        .frame(width: 32, height: 32)
+                        .background(Color.divider)
+                        .clipShape(Circle())
+                }
+                .padding(.top, 16)
+                .padding(.trailing, 20)
+            }
+
+            GeometryReader { geo in
+            ScrollView {
+            VStack(spacing: 0) {
                 // Header
                 VStack(spacing: 12) {
                     ZStack {
@@ -74,13 +105,12 @@ struct PaywallView: View {
                             .font(.system(size: 28, weight: .light))
                             .foregroundColor(Color.appAccent)
                     }
-                    .padding(.top, 40)
 
                     Text("Get More Designs")
                         .font(.custom("CormorantGaramond-SemiBold", size: 30))
                         .foregroundColor(Color.textPrimary)
 
-                    Text("You've used your free generations.\nChoose a plan to keep creating.")
+                    Text(subtitle)
                         .font(.system(size: 13))
                         .foregroundColor(Color.textSecondary)
                         .multilineTextAlignment(.center)
@@ -91,7 +121,7 @@ struct PaywallView: View {
 
                 // Tier cards
                 VStack(spacing: 10) {
-                    ForEach(PurchaseTier.allCases, id: \.title) { tier in
+                    ForEach(tiers, id: \.title) { tier in
                         TierCard(
                             tier: tier,
                             isSelected: selectedTier == tier,
@@ -110,12 +140,14 @@ struct PaywallView: View {
                 .opacity(animateIn ? 1 : 0)
                 .animation(.easeOut(duration: 0.4).delay(0.1), value: animateIn)
 
-                Spacer()
+                Spacer(minLength: 24)
 
                 // CTA
                 VStack(spacing: 12) {
                     Button {
-                        Task { await subscriptionManager.purchase(productID: selectedTier.productID) }
+                        Task {
+                            if await subscriptionManager.purchase(productID: selectedTier.productID) { dismiss() }
+                        }
                     } label: {
                         ZStack {
                             if subscriptionManager.isPurchasing {
@@ -157,7 +189,7 @@ struct PaywallView: View {
                         .padding(.horizontal, 24)
 
                     HStack(spacing: 16) {
-                        Link("Privacy Policy", destination: URL(string: "https://purrfect-allium-817.notion.site/Nomi-Nail-33c61c6829748062a855e2d6950c91f2")!)
+                        Link("Privacy Policy", destination: Self.privacyPolicyURL)
                         Text("·")
                         Link("Terms of Use", destination: URL(string: "https://purrfect-allium-817.notion.site/Nomi-Nail-Terms-of-Use-33e61c68297480c08456c009545df66a")!)
                     }
@@ -170,26 +202,25 @@ struct PaywallView: View {
                 .animation(.easeOut(duration: 0.4).delay(0.2), value: animateIn)
             }
             .readableContentWidth()
-
-            // Dismiss button
-            VStack {
-                HStack {
-                    Spacer()
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(Color.textSecondary)
-                            .frame(width: 32, height: 32)
-                            .background(Color.divider)
-                            .clipShape(Circle())
-                    }
-                    .padding(.top, 16)
-                    .padding(.trailing, 20)
-                }
-                Spacer()
+            .frame(minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            }
             }
         }
-        .onAppear { animateIn = true }
+        .onAppear {
+            animateIn = true
+            subscriptionManager.purchaseMessage = nil
+            if subscriptionManager.isSubscribed { selectedTier = .value }
+        }
+        .alert("Nomi Nail", isPresented: Binding(
+            get: { subscriptionManager.purchaseMessage != nil },
+            set: { if !$0 { subscriptionManager.purchaseMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(subscriptionManager.purchaseMessage ?? "")
+        }
         .onChange(of: subscriptionManager.isSubscribed) { _, isSubscribed in
             if isSubscribed { dismiss() }
         }

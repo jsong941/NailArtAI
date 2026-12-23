@@ -5,7 +5,7 @@ struct ColorSelectionView: View {
     let image: UIImage
     @StateObject private var viewModel = ColorSelectionViewModel()
     @Environment(\.modelContext) private var modelContext
-    @State private var hasSavedToHistory = false
+    @State private var historySession: HistorySession?
     @State private var showIntentSheet = false
     @State private var navigateToShop = false
     @State private var navigateToGenerate = false
@@ -168,10 +168,10 @@ struct ColorSelectionView: View {
             }
         }
         .navigationDestination(isPresented: $navigateToShop) {
-            DesignDetailView(colors: viewModel.allColors, selectedShape: selectedShape, sourceImage: image)
+            DesignDetailView(colors: viewModel.allColors, selectedShape: selectedShape, sourceImage: image, historySession: historySession)
         }
         .navigationDestination(isPresented: $navigateToGenerate) {
-            GenerateDesignView(colors: viewModel.allColors, selectedShape: selectedShape, sourceImage: image)
+            GenerateDesignView(colors: viewModel.allColors, selectedShape: selectedShape, sourceImage: image, historySession: historySession)
         }
         .sheet(isPresented: $showIntentSheet) {
             NailIntentSheet(
@@ -198,9 +198,10 @@ struct ColorSelectionView: View {
             viewModel.extractColors(from: image)
         }
         .onChange(of: viewModel.isLoading) { _, isLoading in
-            guard !isLoading, !viewModel.allColors.isEmpty, !hasSavedToHistory else { return }
-            hasSavedToHistory = true
-            modelContext.insert(HistorySession(colors: viewModel.allColors, designs: []))
+            guard !isLoading, !viewModel.allColors.isEmpty, historySession == nil else { return }
+            let session = HistorySession(colors: viewModel.allColors, designs: [])
+            modelContext.insert(session)
+            historySession = session
         }
     }
 }

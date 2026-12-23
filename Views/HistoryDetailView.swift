@@ -38,6 +38,33 @@ struct HistoryDetailView: View {
                     .opacity(animateIn ? 1 : 0)
                     .animation(.easeOut(duration: 0.4).delay(0.05), value: animateIn)
 
+                    ForEach(session.designsNewestFirst) { design in
+                        if let image = design.image {
+                            VStack(spacing: 12) {
+                                Image(uiImage: image)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                                    .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 6)
+
+                                ShareLink(
+                                    item: Image(uiImage: image),
+                                    preview: SharePreview("My nail design", image: Image(uiImage: image))
+                                ) {
+                                    Label("Save or Share", systemImage: "square.and.arrow.up")
+                                        .font(.system(size: 14, weight: .semibold))
+                                        .foregroundColor(Color.textPrimary)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 50)
+                                        .background(Color.white)
+                                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.divider, lineWidth: 1))
+                                }
+                            }
+                            .padding(.horizontal, 24)
+                        }
+                    }
+
                     // Shop This Look
                     VStack(alignment: .leading, spacing: 12) {
                         ShopThisLookCard(colors: session.colors)

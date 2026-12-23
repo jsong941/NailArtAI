@@ -70,10 +70,26 @@ class FavoriteDesign {
 }
 
 @Model
+class GeneratedDesign {
+    var createdAt: Date
+    @Attribute(.externalStorage) var imageData: Data
+    var session: HistorySession?
+
+    init(imageData: Data) {
+        createdAt = .now
+        self.imageData = imageData
+    }
+
+    var image: UIImage? { UIImage(data: imageData) }
+}
+
+@Model
 class HistorySession {
     var createdAt: Date
     var colorsData: Data
     var designsData: Data
+    @Relationship(deleteRule: .cascade, inverse: \GeneratedDesign.session)
+    var generatedDesigns: [GeneratedDesign] = []
 
     init(colors: [NailColor], designs: [DesignSuggestion]) {
         createdAt = .now
@@ -88,6 +104,10 @@ class HistorySession {
     var colors: [NailColor] {
         let stored = (try? JSONDecoder().decode([StoredColor].self, from: colorsData)) ?? []
         return stored.map { $0.asNailColor }
+    }
+
+    var designsNewestFirst: [GeneratedDesign] {
+        generatedDesigns.sorted { $0.createdAt > $1.createdAt }
     }
 
     var designs: [DesignSuggestion] {

@@ -443,7 +443,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
@@ -452,9 +452,9 @@
 				INFOPLIST_FILE = "NailArtAI-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Nomi Nail";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
-				INFOPLIST_KEY_NSCameraUsageDescription = "NailArtAI needs camera access to capture photos for nail art inspiration.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "NailArtAI would like to save your nail art designs to your photo library.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "NailArtAI needs photo library access to let you upload inspiration photos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Nomi Nail needs camera access to capture photos for nail art inspiration.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Nomi Nail would like to save your nail art designs to your photo library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Nomi Nail needs photo library access to let you upload inspiration photos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -469,7 +469,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nominail.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -495,7 +495,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
@@ -504,9 +504,9 @@
 				INFOPLIST_FILE = "NailArtAI-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Nomi Nail";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
-				INFOPLIST_KEY_NSCameraUsageDescription = "NailArtAI needs camera access to capture photos for nail art inspiration.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "NailArtAI would like to save your nail art designs to your photo library.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "NailArtAI needs photo library access to let you upload inspiration photos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Nomi Nail needs camera access to capture photos for nail art inspiration.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Nomi Nail would like to save your nail art designs to your photo library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Nomi Nail needs photo library access to let you upload inspiration photos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -521,7 +521,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nominail.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;

@@ -8,6 +8,8 @@ struct CropImageView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var croppedImage: UIImage? = nil
     @State private var proceed = false
+    @AppStorage("allowsAIPhotoProcessing") private var allowsAI = false
+    @State private var showAIConsent = false
 
     // Layout
     @State private var containerSize: CGSize = .zero
@@ -201,7 +203,9 @@ struct CropImageView: View {
                         .font(.system(size: 16))
                         .foregroundColor(.white)
                     Spacer()
-                    Button("Use Photo") { performCrop() }
+                    Button("Use Photo") {
+                        if allowsAI { performCrop() } else { showAIConsent = true }
+                    }
                         .font(.system(size: 16, weight: .medium))
                         .foregroundColor(Color.appAccent)
                 }
@@ -224,6 +228,11 @@ struct CropImageView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $proceed) {
             if let img = croppedImage { ColorSelectionView(image: img) }
+        }
+        .sheet(isPresented: $showAIConsent, onDismiss: {
+            if allowsAI { performCrop() }
+        }) {
+            AIConsentView()
         }
     }
 
@@ -322,5 +331,71 @@ struct CropImageView: View {
             image.draw(in: CGRect(origin: .zero, size: image.size))
         }
         proceed = true
+    }
+}
+
+// MARK: - AI Consent
+
+struct AIConsentView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("allowsAIPhotoProcessing") private var allowsAI = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 28, weight: .light))
+                    .foregroundColor(Color.appAccent)
+
+                Text("Share your photo with Google AI?")
+                    .font(.custom("CormorantGaramond-SemiBold", size: 26))
+                    .foregroundColor(Color.textPrimary)
+
+                Text("Nomi Nail sends the cropped part of your photo to Google's Gemini AI to find its colors and create nail designs.")
+                    .font(.system(size: 15))
+                    .foregroundColor(Color.textBody)
+
+                Text("You can turn this off at any time in Help.")
+                    .font(.system(size: 13))
+                    .foregroundColor(Color.textBody)
+
+                Link("Privacy Policy", destination: PaywallView.privacyPolicyURL)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Color.textPrimary)
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 32)
+            .padding(.top, 32)
+            .readableContentWidth()
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaBar(edge: .bottom) {
+            VStack(spacing: 4) {
+                Button {
+                    allowsAI = true
+                    dismiss()
+                } label: {
+                    Text("Allow")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .background(Color.textPrimary)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                }
+                Button { dismiss() } label: {
+                    Text("Not Now")
+                        .font(.system(size: 15))
+                        .foregroundColor(Color.textBody)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
+            .readableContentWidth()
+        }
+        .background(Color.appBackground)
+        .presentationDetents([.medium, .large])
     }
 }

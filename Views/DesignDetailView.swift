@@ -10,6 +10,7 @@ struct DesignDetailView: View {
     let colors: [NailColor]
     var selectedShape: NailShapeType = .rounded
     var sourceImage: UIImage? = nil
+    var historySession: HistorySession? = nil
 
     @State private var animateIn = false
     @Environment(\.modelContext) private var modelContext
@@ -59,7 +60,8 @@ struct DesignDetailView: View {
                         NavigationLink(destination: GenerateDesignView(
                             colors: colors,
                             selectedShape: selectedShape,
-                            sourceImage: sourceImage
+                            sourceImage: sourceImage,
+                            historySession: historySession
                         )) {
                             HStack(spacing: 10) {
                                 Image(systemName: "wand.and.sparkles")
@@ -118,6 +120,7 @@ struct GenerateDesignView: View {
     let colors: [NailColor]
     let selectedShape: NailShapeType
     let sourceImage: UIImage
+    var historySession: HistorySession? = nil
 
     @EnvironmentObject var subscriptionManager: SubscriptionManager
     @Environment(\.modelContext) private var modelContext
@@ -207,50 +210,29 @@ struct GenerateDesignView: View {
         ZStack {
             Color.appBackground.ignoresSafeArea()
 
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 20) {
+                    Color.clear.frame(height: 0).id("result")
 
-                    // Generated image (shown after generation)
-                    if let image = generatedImage {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 6)
-                            .padding(.horizontal, 24)
-                            .padding(.top, 16)
-                            .transition(.opacity.combined(with: .scale(scale: 0.97)))
-                    } else if isGenerating {
+                    if isGenerating {
                         generationProgressCard
                             .padding(.horizontal, 24)
                             .padding(.top, 16)
-                    } else if generationError {
-                        VStack(spacing: 14) {
-                            Image(systemName: "exclamationmark.circle")
-                                .font(.system(size: 32, weight: .light))
-                                .foregroundColor(Color.appAccent)
-                            Text(generationErrorMessage ?? "Couldn't generate your design")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(Color.textPrimary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 24)
-                            Button(action: generateImage) {
-                                Text("Try Again")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 28)
-                                    .padding(.vertical, 10)
-                                    .background(Color.textPrimary)
-                                    .clipShape(Capsule())
-                            }
+                    } else {
+                        if generationError {
+                            generationErrorCard
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 36)
-                        .background(Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .shadow(color: Color.black.opacity(0.05), radius: 12, x: 0, y: 4)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 16)
+                        if let image = generatedImage {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 20))
+                                .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 6)
+                                .padding(.horizontal, 24)
+                                .padding(.top, 16)
+                                .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                        }
                     }
 
                     // Design Add-ons
@@ -259,9 +241,9 @@ struct GenerateDesignView: View {
                         .opacity(animateIn ? 1 : 0)
                         .animation(.easeOut(duration: 0.4).delay(0.18), value: animateIn)
 
-                    // Generations remaining warning (free users only)
-                    if !subscriptionManager.isSubscribed {
-                        let remaining = subscriptionManager.generationsRemaining
+                    // Generations remaining (Pro users only see it once they run out)
+                    let remaining = subscriptionManager.generationsRemaining
+                    if !subscriptionManager.isSubscribed || remaining == 0 {
                         let isOut = remaining == 0
                         let isLow = remaining == 1
                         HStack(spacing: 10) {
@@ -269,8 +251,10 @@ struct GenerateDesignView: View {
                                 .font(.system(size: 15))
                                 .foregroundColor(isOut ? .red : isLow ? Color.appAccent : Color.textSecondary)
                             Text(isOut
-                                 ? "No generations left — upgrade to keep creating"
-                                 : "\(remaining) free generation\(remaining == 1 ? "" : "s") left")
+                                 ? (subscriptionManager.isSubscribed
+                                    ? "Monthly generations used — add a pack to keep creating"
+                                    : "No generations left — upgrade to keep creating")
+                                 : "\(remaining) generation\(remaining == 1 ? "" : "s") left")
                                 .font(.system(size: 11, weight: .semibold))
                                 .foregroundColor(isOut ? .red : isLow ? Color.appAccent : Color.textPrimary)
                             Spacer()
@@ -306,7 +290,7 @@ struct GenerateDesignView: View {
                                 Image(systemName: generatedImage == nil ? "wand.and.sparkles" : "arrow.clockwise")
                                     .font(.system(size: 15, weight: .light))
                             }
-                            Text(subscriptionManager.generationsRemaining == 0 && !subscriptionManager.isSubscribed
+                            Text(remaining == 0
                                  ? "Keep Designing!"
                                  : generatedImage == nil ? "Generate" : "Regenerate")
                                 .font(.system(size: 15, weight: .semibold))
@@ -329,9 +313,13 @@ struct GenerateDesignView: View {
             }
             .scrollEdgeEffectStyle(.soft, for: .bottom)
             .safeAreaBar(edge: .bottom) {
-                if generatedImage != nil {
+                if generatedImage != nil && !isGenerating {
                     actionBar
                 }
+            }
+            .onChange(of: isGenerating) {
+                withAnimation { proxy.scrollTo("result", anchor: .top) }
+            }
             }
         }
         .navigationTitle("Generate Nail Art")
@@ -393,9 +381,11 @@ struct GenerateDesignView: View {
                     .id(loadingStage)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
 
-                Text("This can take up to a minute")
+                Text("This usually takes about a minute. If you leave this screen, find your design in History.")
                     .font(.system(size: 12))
                     .foregroundColor(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
             }
 
             HStack(spacing: 6) {
@@ -408,13 +398,44 @@ struct GenerateDesignView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .aspectRatio(1, contentMode: .fit)
+        .padding(.vertical, 40)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .shadow(color: Color.black.opacity(0.05), radius: 12, x: 0, y: 4)
         .shimmer()
         .onAppear { pulseIcon = true }
         .onDisappear { pulseIcon = false }
+    }
+
+    // MARK: - Generation Error Card
+
+    private var generationErrorCard: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "exclamationmark.circle")
+                .font(.system(size: 32, weight: .light))
+                .foregroundColor(Color.appAccent)
+            Text(generationErrorMessage ?? "Couldn't generate your design")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(Color.textPrimary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            Button(action: generateImage) {
+                Text("Try Again")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 10)
+                    .background(Color.textPrimary)
+                    .clipShape(Capsule())
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 36)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.black.opacity(0.05), radius: 12, x: 0, y: 4)
+        .padding(.horizontal, 24)
+        .padding(.top, 16)
     }
 
     // MARK: - Add Colors Section
@@ -751,6 +772,8 @@ struct GenerateDesignView: View {
         generationError = false
         generationErrorMessage = nil
         loadingStage = 0
+        let context = modelContext
+        let subscriptions = subscriptionManager
         Task {
             do {
                 let image = try await GeminiService().generatePhotoInspiredImage(
@@ -760,11 +783,12 @@ struct GenerateDesignView: View {
                     emphasizedColors: emphasizedColors,
                     addOnNote: effectiveAddOnNote
                 )
+                subscriptions.recordGeneration()
+                saveToHistory(image, in: context)
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
                     generatedImage = image
                 }
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                subscriptionManager.recordGeneration()
                 isFavorited = false
             } catch {
                 print("[Generate] Failed: \(error)")
@@ -773,6 +797,20 @@ struct GenerateDesignView: View {
             }
             isGenerating = false
         }
+    }
+
+    private func saveToHistory(_ image: UIImage, in context: ModelContext) {
+        guard let data = image.jpegData(compressionQuality: 0.9) else { return }
+        let session: HistorySession
+        // The session can be deleted from History while a design is still generating.
+        if let historySession, historySession.modelContext != nil, !historySession.isDeleted {
+            session = historySession
+        } else {
+            session = HistorySession(colors: colors, designs: [])
+            context.insert(session)
+        }
+        session.generatedDesigns.append(GeneratedDesign(imageData: data))
+        try? context.save()
     }
 
     private func saveFavorite() {

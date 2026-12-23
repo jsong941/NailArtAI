@@ -10,6 +10,6 @@ struct NailArtAIApp: App {
             ContentView()
                 .environmentObject(subscriptionManager)
         }
-        .modelContainer(for: [HistorySession.self, FavoriteDesign.self])
+        .modelContainer(for: [HistorySession.self, GeneratedDesign.self, FavoriteDesign.self])
     }
 }

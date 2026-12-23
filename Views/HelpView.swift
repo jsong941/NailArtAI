@@ -2,19 +2,20 @@ import SwiftUI
 
 struct HelpView: View {
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("allowsAIPhotoProcessing") private var allowsAI = false
 
     private let steps: [HelpStep] = [
         HelpStep(
             number: 1,
             icon: "camera",
             title: "Upload a Photo",
-            detail: "Tap \"Use Camera\" to take a photo, or \"Choose Photo\" to pick one from your library. Use anything that inspires you — an outfit, a piece of art, nature, or a color you love."
+            detail: "Tap \"Use Camera\" to take a photo, or \"Choose Photo\" to pick one from your library. Use anything that inspires you — an outfit, a piece of art, nature, or a color you love. Then crop to the part you want to design from."
         ),
         HelpStep(
             number: 2,
             icon: "eyedropper",
             title: "Review Your Color Palette",
-            detail: "AI automatically extracts the dominant colors from your photo and displays them as a palette. Then pick the nail shape that suits you — Round, Almond, Stiletto, or Flare."
+            detail: "AI automatically extracts the dominant colors from your photo and displays them as a palette. Then pick the nail shape that suits you — Round, Almond, Stiletto, or Square."
         ),
         HelpStep(
             number: 3,
@@ -26,7 +27,7 @@ struct HelpView: View {
             number: 4,
             icon: "bag",
             title: "Shop This Look",
-            detail: "For the DIY path, we match your extracted colors to real nail polishes available on Amazon. Tap \"Buy\" on any polish to go directly to the product page."
+            detail: "For the DIY path, we match your extracted colors to real nail polishes available on Amazon. Tap \"Buy\" on any polish to find it on Amazon."
         ),
         HelpStep(
             number: 5,
@@ -38,13 +39,13 @@ struct HelpView: View {
             number: 6,
             icon: "sparkles",
             title: "Design Add-Ons",
-            detail: "Customize your AI design with add-ons:\n• French Tips — classic white tips\n• Solid Color — clean, single-color look\n• Gem Stone — crystal and jewel accents\n• Chrome Powder — mirror-finish metallic"
+            detail: "Customize your AI design with add-ons:\n• French Tip — color tips on a nude base\n• Solid Color — clean, single-color look\n• Gem Stone — crystal and jewel accents\n• Finish — chrome, glitter, mirror, or cat eye"
         ),
         HelpStep(
             number: 7,
             icon: "square.and.arrow.down",
             title: "Save or Share",
-            detail: "Once your AI nail art is generated, use the Save button to add it to your photo library, or the Share button to send it to your nail tech directly."
+            detail: "Once your AI nail art is generated, tap \"Save Design\" to add it to your photo library, the heart to keep it in Favorites, or the Share button to send it to your nail tech. Every design is also kept in History for 7 days."
         )
     ]
 
@@ -110,6 +111,27 @@ struct HelpView: View {
                         .shadow(color: Color.black.opacity(0.04), radius: 12, x: 0, y: 4)
                         .padding(.horizontal, 24)
                         .padding(.top, 24)
+
+                        // AI privacy
+                        VStack(alignment: .leading, spacing: 10) {
+                            Toggle("Share photos with Google AI", isOn: $allowsAI)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(Color.textPrimary)
+                                .tint(Color.appAccent)
+                            Text("Nomi Nail needs this to find colors and create designs. If it's off, we'll ask again before sending your next photo.")
+                                .font(.system(size: 13))
+                                .foregroundColor(Color.textBody)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Link("Privacy Policy", destination: PaywallView.privacyPolicyURL)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Color.textPrimary)
+                        }
+                        .padding(20)
+                        .background(Color.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .shadow(color: Color.black.opacity(0.04), radius: 12, x: 0, y: 4)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 16)
 
                         Spacer().frame(height: 48)
                     }
