@@ -3,8 +3,7 @@ import Foundation
 
 struct GeminiService {
 
-    private let model = "gemini-2.5-flash"
-    private let baseURL = "\(Secrets.proxyBaseURL)/v1beta/models"
+    private let baseURL = "\(Secrets.proxyBaseURL)/v1"
 
     // MARK: - Step 1: Extract dominant colors from image
     func extractColors(_ image: UIImage) async throws -> [NailColor] {
@@ -108,7 +107,7 @@ struct GeminiService {
 
     // MARK: - Step 3: Generate photo-inspired nail art image (two-step)
     func generatePhotoInspiredImage(from image: UIImage, colors: [NailColor], shape: NailShapeType = .rounded, emphasizedColors: [NailColor] = [], addOnNote: String? = nil) async throws -> UIImage {
-        // Step A: use gemini-2.5-flash to describe the pattern from the photo
+        // Step A: describe the pattern from the photo
         let resized = image.resizedForAPI(maxDimension: 512)
         guard let imageData = resized.jpegData(compressionQuality: 0.7) else {
             throw GeminiError.imageEncodingFailed
@@ -167,17 +166,17 @@ struct GeminiService {
     }
 
     private func generateImage(prompt: String) async throws -> UIImage {
-        let imageGenModel = "gemini-2.5-flash-image"
         let imageGenBody: [String: Any] = [
             "contents": [[
                 "parts": [["text": prompt]]
             ]],
             "generationConfig": [
-                "responseModalities": ["IMAGE", "TEXT"]
+                "responseModalities": ["TEXT", "IMAGE"],
+                "imageConfig": ["imageSize": "1K"]
             ]
         ]
 
-        let url = URL(string: "\(baseURL)/\(imageGenModel):generateContent")!
+        let url = URL(string: "\(baseURL)/generate-image")!
         var request = URLRequest(url: url, timeoutInterval: 120)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -203,7 +202,7 @@ struct GeminiService {
             throw GeminiError.parseError
         }
 
-        for part in parts {
+        for part in parts where part["thought"] as? Bool != true {
             let inlineData = part["inlineData"] as? [String: Any] ?? part["inline_data"] as? [String: Any]
             if let inlineData,
                let base64String = inlineData["data"] as? String,
@@ -307,7 +306,7 @@ struct GeminiService {
 
     // MARK: - Shared Helpers
     private func makeRequest(body: [String: Any]) async throws -> Data {
-        let url = URL(string: "\(baseURL)/\(model):generateContent")!
+        let url = URL(string: "\(baseURL)/analyze")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -332,10 +331,13 @@ struct GeminiService {
               let candidates = json["candidates"] as? [[String: Any]],
               let first = candidates.first,
               let content = first["content"] as? [String: Any],
-              let parts = content["parts"] as? [[String: Any]],
-              let text = parts.first?["text"] as? String else {
+              let parts = content["parts"] as? [[String: Any]] else {
             throw GeminiError.parseError
         }
+        let text = parts.compactMap { part in
+            part["thought"] as? Bool == true ? nil : part["text"] as? String
+        }.joined()
+        guard !text.isEmpty else { throw GeminiError.parseError }
         return text
             .replacingOccurrences(of: "```json", with: "")
             .replacingOccurrences(of: "```", with: "")

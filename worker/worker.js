@@ -1,6 +1,11 @@
-const ALLOWED = new Set([
-  "gemini-2.5-flash:generateContent",
-  "gemini-2.5-flash-image:generateContent",
+const analysisModel = "gemini-3.5-flash-lite";
+const imageModel = "gemini-3.1-flash-lite-image";
+const routes = new Map([
+  ["/v1/analyze", analysisModel],
+  ["/v1/generate-image", imageModel],
+  // Older app versions include the original model in the path.
+  ["/v1beta/models/gemini-2.5-flash:generateContent", analysisModel],
+  ["/v1beta/models/gemini-2.5-flash-image:generateContent", imageModel],
 ]);
 
 export default {
@@ -9,9 +14,8 @@ export default {
       return new Response("Not found", { status: 404 });
     }
 
-    const url = new URL(request.url);
-    const match = url.pathname.match(/^\/v1beta\/models\/([^/]+)$/);
-    if (!match || !ALLOWED.has(match[1])) {
+    const model = routes.get(new URL(request.url).pathname);
+    if (!model) {
       return new Response("Not found", { status: 404 });
     }
 
@@ -30,10 +34,13 @@ export default {
     }
 
     const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${match[1]}?key=${env.GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY,
+        },
         body,
       }
     );
