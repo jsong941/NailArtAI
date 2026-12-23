@@ -9,3 +9,17 @@ name = "RATE_LIMITER"
 type = "ratelimit"
 namespace_id = "1001"
 simple = { limit = 20, period = 60 }
+
+# Global caps across all users, reset at midnight UTC. One generation uses up to
+# 3 images and 4 analysis requests, plus 1 analysis request per photo.
+[vars]
+DAILY_IMAGE_LIMIT = 100
+DAILY_ANALYSIS_LIMIT = 500
+
+[[durable_objects.bindings]]
+name = "DAILY_COUNTER"
+class_name = "DailyCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyCounter"]
